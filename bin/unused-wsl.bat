@@ -2,3 +2,4 @@ wsl curl -OL https://github.com/composer-unused/composer-unused/releases/latest/
 cd ..
 php bin\composer-unused.phar
 pause
+del composer-unused.phar
