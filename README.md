@@ -1,6 +1,6 @@
 # Cleaner
 
-(c) 2024 resist | https://resist.hu
+[github.com/r3sist/cleaner/](https://github.com/r3sist/cleaner/) | [https://resist.hu](https://resist.hu/)
 
 Plain string sanitizer: Trims, strips tags, and removes non-printable characters.
 
