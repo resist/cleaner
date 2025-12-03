@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 /**
- * (c) resist
+ * Cleaner
+ * (c) 2021-2025 resist
  */
 
 namespace resist\Cleaner;

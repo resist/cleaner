@@ -1,3 +1,5 @@
+# .gitignore file for resist/cleaner
+
 # Composer files
 composer.phar
 composer.lock
