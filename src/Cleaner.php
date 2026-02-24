@@ -14,7 +14,9 @@ use InvalidArgumentException;
 class Cleaner
 {
     public const MARKDOWN_TAGS_INLINE = ['i', 'em', 'b', 'strong', 'a', 'code'];
-    public const MARKDOWN_TAGS_BLOCK = ['i', 'em', 'b', 'strong', 'a', 'code', 'ul', 'li', 'p', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'img', 'blockquote'];
+    public const MARKDOWN_TAGS_INLINE_STRING = '<i><em><b><strong><a><code>';
+    public const MARKDOWN_TAGS_BLOCK = ['i', 'em', 'b', 'strong', 'a', 'code', 'ul', 'li', 'p', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'img', 'figure', 'svg', 'blockquote'];
+    public const MARKDOWN_TAGS_BLOCK_STRING = '<i><em><b><strong><a><code><ul><li><p><ol><h1><h2><h3><h4><h5><h6><hr><img><figure><svg><blockquote>';
 
     /**
      * Trims, strips tags, and removes non-printable characters. Encodes special characters if required.
