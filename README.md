@@ -8,6 +8,9 @@ __Plain PHP string sanitizer__
 
 ---
 
+[![Tests](https://github.com/resist/cleaner/actions/workflows/tests.yml/badge.svg)](https://github.com/resist/cleaner/actions/workflows/tests.yml)
+[![PHPStan](https://github.com/resist/cleaner/actions/workflows/phpstan.yml/badge.svg)](https://github.com/resist/cleaner/actions/workflows/phpstan.yml)
+
 Trims, strips tags, and removes control and invisible characters from a string.
 Optionally encodes HTML special characters.
 

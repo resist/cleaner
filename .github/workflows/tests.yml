@@ -1,4 +1,4 @@
-name: CI
+name: Tests
 on:
   push:
     branches: [ main ]
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,4 +28,3 @@ jobs:
       - run: composer validate --strict
       - run: composer install --prefer-dist --no-progress
       - run: composer test
-      - run: composer phpstan
