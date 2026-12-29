@@ -1,12 +1,15 @@
-# .gitignore file for resist/cleaner
-
 # Composer files
 composer.phar
 composer.lock
 vendor/
 
+# Nette Tester output
+tests/**/output/
+
 # PHPStorm files
 .idea/
 
-# bin
-bin/composer-unused.phar
+# LLM
+AGENTS.md
+AGENTS_NOTES.md
+CLAUDE.md
