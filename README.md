@@ -19,7 +19,7 @@ Optionally encodes HTML special characters.
 composer require resist/cleaner
 ```
 
-Requires PHP 8.1+, no extensions.
+Requires PHP 8.5+, no extensions.
 
 ## Usage
 
