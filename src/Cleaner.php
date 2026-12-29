@@ -26,10 +26,14 @@ final class Cleaner
 
     /**
      * ASCII control characters except TAB, LF and CR; DEL; C1 controls;
-     * zero-width characters and bidirectional overrides/isolates; BOM.
+     * soft hyphen; zero-width characters and bidirectional overrides/isolates; BOM;
+     * Unicode tag characters (can smuggle hidden text, e.g. LLM prompt injection).
      */
     private const INVISIBLE_CHARS_PATTERN =
-        '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\x{80}-\x{9F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}\x{2066}-\x{2069}\x{FEFF}]/u';
+        '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\x{80}-\x{9F}\x{AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}\x{2066}-\x{2069}\x{FEFF}\x{E0000}-\x{E007F}]/u';
+
+    /** Leading and trailing whitespace, including Unicode spaces (e.g. NBSP). The lookbehind keeps matching linear. */
+    private const TRIM_PATTERN = '/^[\s\p{Z}]++|(?<![\s\p{Z}])[\s\p{Z}]++$/uD';
 
     private const LESS_THAN_PLACEHOLDER = "\x01";
 
@@ -40,7 +44,7 @@ final class Cleaner
      * WARNING: attributes of allowed tags are kept as-is (e.g. onclick, href="javascript:..."),
      * so the output is NOT safe against XSS when any tag is allowed.
      *
-     * @param string[]|string $allowedTags Tag names without < and > (e.g. ['b', 'i']), or a strip_tags() style string (e.g. '<b><i>')
+     * @param array<int, string>|string $allowedTags Tag names without < and > (e.g. ['b', 'i']), or a strip_tags() style string (e.g. '<b><i>')
      * @param bool $encodeSpecialChars Applies htmlspecialchars() to the input; cannot be combined with allowed tags
      * @throws InvalidArgumentException When both allowed tags and special char encoding are requested
      * @see https://symfony.com/doc/current/html_sanitizer.html Use Symfony HTML sanitizer if possible
@@ -58,7 +62,7 @@ final class Cleaner
             $string = htmlspecialchars($string, ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE);
         }
 
-        return trim($this->stripTags($string, $allowedTags));
+        return (string)preg_replace(self::TRIM_PATTERN, '', $this->stripTags($string, $allowedTags));
     }
 
     /**
@@ -67,7 +71,7 @@ final class Cleaner
      * a tag in HTML, so it is protected with a placeholder. The placeholder (\x01) cannot occur in the input,
      * as control characters are removed before this step.
      *
-     * @param string[]|string $allowedTags
+     * @param array<int, string>|string $allowedTags
      */
     private function stripTags(string $string, array|string $allowedTags): string
     {

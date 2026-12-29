@@ -33,7 +33,7 @@ $cases = [
     ['árvíztűrő tükörfúrógép', [], 'árvíztűrő tükörfúrógép'],
 ];
 foreach ($cases as [$input, $allowedTags, $expected]) {
-    Assert::same($expected, $cleaner->clean($input, $allowedTags), json_encode($input));
+    Assert::same($expected, $cleaner->clean($input, $allowedTags), json_encode($input, JSON_THROW_ON_ERROR));
 }
 
 // Numeric input
@@ -49,6 +49,16 @@ Assert::same('ab', $cleaner->clean("a\u{0085}b"), 'C1 control');
 Assert::same('abcdef', $cleaner->clean("a\u{200B}b\u{200D}c\u{2060}d\u{FEFF}e\u{202E}f"), 'zero-width, word joiner, BOM, bidi override');
 Assert::same('ab', $cleaner->clean("a\u{2066}b\u{2069}"), 'bidi isolates');
 Assert::same("a\u{00A0}b", $cleaner->clean("a\u{00A0}b"), 'NBSP is kept');
+Assert::same('ab', $cleaner->clean("a\u{00AD}b"), 'soft hyphen');
+Assert::same('ab', $cleaner->clean("a\u{E0001}\u{E0041}\u{E007F}b"), 'Unicode tag characters');
+
+// Unicode whitespace is trimmed, but kept inside the text
+Assert::same("a\u{00A0}b", $cleaner->clean("\u{00A0} \u{2009}a\u{00A0}b\u{3000}\n\u{00A0}"));
+Assert::same('a', $cleaner->clean("\u{00A0}<b>\u{00A0}a </b>\u{00A0}"), 'trimmed after tag stripping');
+Assert::same('a', $cleaner->clean("\u{00A0}a\u{00A0}", [], true));
+Assert::same('', $cleaner->clean("\u{00A0}\u{00A0}"));
+$longText = 'a' . str_repeat(' ', 1_000_000) . 'b';
+Assert::same($longText, $cleaner->clean($longText . ' '), 'long inner whitespace is not lost');
 
 // Invalid UTF-8 is replaced with U+FFFD instead of being lost
 Assert::same("ab\u{FFFD}", $cleaner->clean("ab\xC3"));
@@ -72,8 +82,8 @@ Assert::same(
 );
 
 // Tag list constants: array and string variants must match
-$toString = static fn(array $tags): string => '<' . implode('><', $tags) . '>';
-Assert::same(Cleaner::MARKDOWN_TAGS_INLINE_STRING, $toString(Cleaner::MARKDOWN_TAGS_INLINE));
-Assert::same(Cleaner::MARKDOWN_TAGS_BLOCK_STRING, $toString(Cleaner::MARKDOWN_TAGS_BLOCK));
+$toString = static fn(string ...$tags): string => '<' . implode('><', $tags) . '>';
+Assert::same(Cleaner::MARKDOWN_TAGS_INLINE_STRING, $toString(...Cleaner::MARKDOWN_TAGS_INLINE));
+Assert::same(Cleaner::MARKDOWN_TAGS_BLOCK_STRING, $toString(...Cleaner::MARKDOWN_TAGS_BLOCK));
 Assert::same('<p><em>a</em></p>b', $cleaner->clean('<p><em>a</em></p><span>b</span>', Cleaner::MARKDOWN_TAGS_BLOCK));
 Assert::same('<em>a</em>b', $cleaner->clean('<p><em>a</em></p>b', Cleaner::MARKDOWN_TAGS_INLINE_STRING));

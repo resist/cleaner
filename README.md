@@ -47,11 +47,12 @@ clean(string|int|float $input, array|string $allowedTags = [], bool $encodeSpeci
 
 1. Invalid UTF-8 byte sequences are replaced with `U+FFFD` (`�`), so the rest of the string is not lost.
 2. Removes control and invisible characters: ASCII controls (except tab, LF and CR), DEL, C1 controls,
-   zero-width characters (`U+200B`–`U+200F`, `U+2060`), bidirectional overrides and isolates, and BOM.
+   soft hyphen (`U+00AD`), zero-width characters (`U+200B`–`U+200F`, `U+2060`), bidirectional overrides
+   and isolates, BOM, and Unicode tag characters (`U+E0000`–`U+E007F`).
 3. Encodes special characters, if `$encodeSpecialChars` is set.
 4. Strips tags (except the allowed ones) with `strip_tags()`. A `<` that cannot open a tag in HTML
    (not followed by a letter, `/`, `!` or `?`) is kept: `'price <100 Ft'` and `'1<2'` stay intact.
-5. Trims whitespace.
+5. Trims whitespace, including Unicode spaces (e.g. no-break space). Spaces inside the text are kept.
 
 ### Tag list constants
 
@@ -68,8 +69,11 @@ clean(string|int|float $input, array|string $allowedTags = [], bool $encodeSpeci
 - A `<` directly followed by a letter is treated as a tag start, even in plain text, and everything after it
   is removed: `'a<b and c'` becomes `'a'`. Browsers parse it the same way, so put a space after `<` in text.
 
+- Compound emojis built with zero-width joiners or tag characters (e.g. family, flag of England) fall apart.
+
 ## Tests
 
 ```shell
 composer test
+composer phpstan
 ```

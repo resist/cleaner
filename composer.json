@@ -20,9 +20,11 @@
         "php": "^8.5"
     },
     "require-dev": {
-        "nette/tester": "^2.7"
+        "nette/tester": "^2.7",
+        "phpstan/phpstan": "^2.3"
     },
     "scripts": {
-        "test": "tester tests/ -C"
+        "test": "tester tests/ -C",
+        "phpstan": "phpstan analyse"
     }
 }
